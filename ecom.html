@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>字节跳动 · 抖音电商营销岗位专项分析</title>
+<script src="https://d3js.org/d3.v7.min.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #0a0a12;
+    --card: #0f0f1e;
+    --card2: #111122;
+    --border: #1e1e3a;
+    --text: #e8e8f0;
+    --muted: #888899;
+    --accent: #5b8dee;
+    --teal: #00c9b1;
+    --rose: #ff6b8a;
+    --amber: #ffb347;
+    --violet: #a78bfa;
+    --green: #4ade80;
+    --orange: #fb923c;
+    --sky: #38bdf8;
+  }
+  body { background: var(--bg); color: var(--text); font-family: 'PingFang SC','Helvetica Neue',Arial,sans-serif; }
+  .page { max-width: 1280px; margin: 0 auto; padding: 32px 24px; }
+
+  /* Header */
+  .header { margin-bottom: 40px; }
+  .header h1 { font-size: 28px; font-weight: 700; letter-spacing: -0.5px; }
+  .header h1 span { color: var(--teal); }
+  .header .subtitle { margin-top: 6px; color: var(--muted); font-size: 14px; }
+  .header .meta { display: flex; gap: 24px; margin-top: 16px; flex-wrap: wrap; }
+  .header .meta-item { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px 20px; }
+  .header .meta-item .val { font-size: 26px; font-weight: 700; color: var(--teal); }
+  .header .meta-item .label { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+  /* Insight cards */
+  .insights { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-bottom: 40px; }
+  .insight-card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 20px; }
+  .insight-card .tag { font-size: 11px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; color: var(--teal); margin-bottom: 8px; }
+  .insight-card .headline { font-size: 15px; font-weight: 600; line-height: 1.5; margin-bottom: 8px; }
+  .insight-card .body { font-size: 13px; color: var(--muted); line-height: 1.7; }
+
+  /* Grid layout */
+  .charts-grid { display: grid; gap: 24px; }
+  .row-2 { grid-template-columns: 1fr 1fr; }
+  .row-3 { grid-template-columns: 1fr 1fr 1fr; }
+  .row-full { grid-template-columns: 1fr; }
+
+  /* Chart cards */
+  .chart-card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 20px; }
+  .chart-card.wide { grid-column: 1 / -1; }
+  .chart-card h2 { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+  .chart-card .desc { font-size: 12px; color: var(--muted); margin-bottom: 16px; }
+  .chart-wrap { width: 100%; overflow: hidden; }
+
+  /* Tooltip */
+  .tooltip { position: fixed; background: #1a1a2e; border: 1px solid var(--border); border-radius: 6px; padding: 10px 14px; font-size: 12px; color: var(--text); pointer-events: none; z-index: 999; opacity: 0; transition: opacity 0.15s; max-width: 220px; }
+
+  /* Legend */
+  .legend { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 12px; }
+  .legend-item { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
+  .legend-dot { width: 10px; height: 10px; border-radius: 2px; flex-shrink: 0; }
+
+  /* Footer */
+  .footer { margin-top: 48px; padding-top: 24px; border-top: 1px solid var(--border); color: var(--muted); font-size: 12px; text-align: center; }
+
+  @media (max-width: 768px) {
+    .row-2, .row-3 { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- Header -->
+  <div class="header">
+    <h1>字节跳动 · <span>抖音电商</span>营销岗位专项分析</h1>
+    <p class="subtitle">基于 jobs.bytedance.com 全量抓取 · 抖音电商 + TikTok Shop BU · 截至 2026H1</p>
+    <div class="meta">
+      <div class="meta-item"><div class="val">254</div><div class="label">专项岗位数</div></div>
+      <div class="meta-item"><div class="val" style="color:var(--amber)">8</div><div class="label">子业务方向</div></div>
+      <div class="meta-item"><div class="val" style="color:var(--rose)">70%</div><div class="label">上海 · 战略重心</div></div>
+      <div class="meta-item"><div class="val" style="color:var(--violet)">50%</div><div class="label">TikTok Shop 全球化</div></div>
+    </div>
+  </div>
+
+  <!-- Insights -->
+  <div class="insights">
+    <div class="insight-card">
+      <div class="tag">战略方向</div>
+      <div class="headline">全球化是第一优先级，不是之一</div>
+      <div class="body">TikTok Shop 跨境岗位占抖音电商营销岗 50%。2024H2 突然从个位数跳到 12 个，2026H1 达 64 个。字节在电商的国际化押注，比招聘数字看起来更重。</div>
+    </div>
+    <div class="insight-card">
+      <div class="tag">人才画像</div>
+      <div class="headline">达人运营 2026 年成独立赛道</div>
+      <div class="body">达人/MCN 岗位从 2023H1 的 1 个跑到 2026H1 的 12 个。这不是运营岗的细分，而是独立职能的出现——字节开始把"达人资产管理"当基础设施来建。</div>
+    </div>
+    <div class="insight-card">
+      <div class="tag">地理逻辑</div>
+      <div class="headline">上海是抖音电商真正的大本营</div>
+      <div class="body">254 个岗位中 177 个在上海（70%），北京只有 50 个。不是总部迁移，是电商业务本身的重力。品牌、供应链、TP 生态都在上海。</div>
+    </div>
+    <div class="insight-card">
+      <div class="tag">能力需求</div>
+      <div class="headline">数据分析是底线，AI 是新溢价</div>
+      <div class="body">72% 的岗位要求数据分析能力，已经是基础门槛不是加分项。AI/算法需求 31% 且还在加速——意味着未来的电商营销岗，既要懂业务，也要会用模型。</div>
+    </div>
+  </div>
+
+  <!-- Charts Row 1: Sub-biz donut + Time trend -->
+  <div class="charts-grid row-2" style="margin-bottom:24px">
+    <div class="chart-card">
+      <h2>子业务分布</h2>
+      <p class="desc">TikTok Shop 一家独大，品牌营销是内销支柱</p>
+      <div class="chart-wrap" id="chart-donut"></div>
+      <div class="legend" id="legend-donut"></div>
+    </div>
+    <div class="chart-card">
+      <h2>岗位总量时间趋势</h2>
+      <p class="desc">2024H2 起开始规模化，2026H1 达峰</p>
+      <div class="chart-wrap" id="chart-trend"></div>
+    </div>
+  </div>
+
+  <!-- Charts Row 2: Stacked bar over time (wide) -->
+  <div class="charts-grid row-full" style="margin-bottom:24px">
+    <div class="chart-card wide">
+      <h2>子业务结构 × 时间演变</h2>
+      <p class="desc">每个半年周期的岗位构成变化，看清楚哪条赛道在涌入、哪条在收缩</p>
+      <div class="chart-wrap" id="chart-stacked"></div>
+      <div class="legend" id="legend-stacked"></div>
+    </div>
+  </div>
+
+  <!-- Charts Row 3: Skills heatmap + City bar -->
+  <div class="charts-grid row-2" style="margin-bottom:24px">
+    <div class="chart-card">
+      <h2>核心技能需求频次</h2>
+      <p class="desc">占抖音电商岗位 JD 的比例（数字越大=越普遍）</p>
+      <div class="chart-wrap" id="chart-skills"></div>
+    </div>
+    <div class="chart-card">
+      <h2>城市分布</h2>
+      <p class="desc">上海以压倒性优势领先，这是业务重力，不是行政安排</p>
+      <div class="chart-wrap" id="chart-city"></div>
+    </div>
+  </div>
+
+  <!-- Charts Row 4: Level stacked bar + Skills over time line -->
+  <div class="charts-grid row-2" style="margin-bottom:24px">
+    <div class="chart-card">
+      <h2>职级结构（高级 + 经理层）</h2>
+      <p class="desc">招聘成熟度的代理指标：越多高级岗=业务越需要老兵</p>
+      <div class="chart-wrap" id="chart-level"></div>
+    </div>
+    <div class="chart-card">
+      <h2>技能需求演变</h2>
+      <p class="desc">数据分析、AI、达人合作三条线的趋势</p>
+      <div class="chart-wrap" id="chart-skills-trend"></div>
+    </div>
+  </div>
+
+</div><!-- end .page -->
+
+<div class="tooltip" id="tooltip"></div>
+
+<script>
+// ============================================================
+// DATA
+// ============================================================
+const SUB_BIZ_ORDER = [
+  'TikTok Shop跨境', '品牌营销', '直播带货', '品牌投放', '达人/MCN',
+  '商家运营', '商城/货架电商', '数据/增长'
+];
+const SUB_COLORS = {
+  'TikTok Shop跨境': '#5b8dee',
+  '品牌营销':       '#00c9b1',
+  '直播带货':       '#ff6b8a',
+  '品牌投放':       '#ffb347',
+  '达人/MCN':       '#a78bfa',
+  '商家运营':       '#4ade80',
+  '商城/货架电商':  '#38bdf8',
+  '数据/增长':      '#fb923c',
+};
+
+const SUB_TOTALS = {
+  'TikTok Shop跨境': 127, '品牌营销': 41, '直播带货': 24,
+  '品牌投放': 18, '达人/MCN': 17, '商家运营': 14,
+  '商城/货架电商': 6, '数据/增长': 7
+};
+
+// Time-series data (2024H2 onwards = meaningful volumes)
+const PERIODS_ALL = ['2024H1','2024H2','2025H1','2025H2','2026H1'];
+const PERIOD_DATA = {
+  '2024H1': { total:3,  sub:{'TikTok Shop跨境':1,'品牌营销':1,'直播带货':1}, cities:{上海:2,北京:1}, senior_pct:0, manager_pct:33.3, skills:{GMV增长:0.67,直播运营:0.33,达人合作:0.0,投放优化:0.33,商家服务:0.67,选品供应链:0.0,数据分析:0.67,'AI算法':0.0,内容策略:0.33,私域用户:0.0} },
+  '2024H2': { total:17, sub:{'TikTok Shop跨境':12,'直播带货':3,'达人/MCN':1,'商家运营':1}, cities:{上海:13,北京:2,深圳:2}, senior_pct:17.6, manager_pct:23.5, skills:{GMV增长:0.71,直播运营:0.47,达人合作:0.29,投放优化:0.18,商家服务:0.76,选品供应链:0.18,数据分析:0.65,'AI算法':0.24,内容策略:0.59,私域用户:0.12} },
+  '2025H1': { total:20, sub:{'TikTok Shop跨境':8,'品牌营销':3,'品牌投放':4,'直播带货':2,'达人/MCN':1,'商家运营':1,'商城/货架电商':1}, cities:{上海:14,北京:4,深圳:2}, senior_pct:25.0, manager_pct:20.0, skills:{GMV增长:0.75,直播运营:0.30,达人合作:0.25,投放优化:0.45,商家服务:0.70,选品供应链:0.15,数据分析:0.80,'AI算法':0.35,内容策略:0.50,私域用户:0.10} },
+  '2025H2': { total:82, sub:{'TikTok Shop跨境':35,'品牌营销':13,'品牌投放':8,'直播带货':8,'达人/MCN':2,'商家运营':6,'商城/货架电商':5,'数据/增长':5}, cities:{上海:58,北京:16,深圳:6,杭州:2}, senior_pct:19.5, manager_pct:22.0, skills:{GMV增长:0.68,直播运营:0.28,达人合作:0.22,投放优化:0.29,商家服务:0.61,选品供应链:0.12,数据分析:0.74,'AI算法':0.29,内容策略:0.55,私域用户:0.09} },
+  '2026H1': { total:113, sub:{'TikTok Shop跨境':64,'品牌营销':19,'达人/MCN':12,'直播带货':6,'品牌投放':6,'商家运营':6}, cities:{上海:79,北京:22,深圳:9,杭州:2,广州:1}, senior_pct:20.4, manager_pct:21.2, skills:{GMV增长:0.62,直播运营:0.22,达人合作:0.31,投放优化:0.26,商家服务:0.60,选品供应链:0.09,数据分析:0.71,'AI算法':0.36,内容策略:0.48,私域用户:0.07} },
+};
+
+const SKILL_OVERALL = {
+  '数据分析': 0.72, '商家服务': 0.63, 'GMV增长': 0.63, '内容策略': 0.59,
+  'AI/算法': 0.31, '投放优化': 0.25, '达人合作': 0.22, '直播运营': 0.22,
+  '选品/供应链': 0.11, '私域/用户': 0.09
+};
+
+const CITY_OVERALL = { 上海:177, 北京:50, 深圳:22, 杭州:3, 广州:2 };
+
+// ============================================================
+// HELPERS
+// ============================================================
+const tooltip = document.getElementById('tooltip');
+
+function showTip(html, event) {
+  tooltip.innerHTML = html;
+  tooltip.style.opacity = 1;
+  moveTip(event);
+}
+function moveTip(event) {
+  const x = event.clientX + 12;
+  const y = event.clientY - 10;
+  tooltip.style.left = Math.min(x, window.innerWidth - 240) + 'px';
+  tooltip.style.top = y + 'px';
+}
+function hideTip() { tooltip.style.opacity = 0; }
+
+function makeSubLegend(containerId, keys) {
+  const el = document.getElementById(containerId);
+  if (!el) return;
+  el.innerHTML = '';
+  keys.forEach(k => {
+    const item = document.createElement('div');
+    item.className = 'legend-item';
+    item.innerHTML = `<div class="legend-dot" style="background:${SUB_COLORS[k]}"></div><span>${k}</span>`;
+    el.appendChild(item);
+  });
+}
+
+// ============================================================
+// CHART 1: SUB-BIZ DONUT
+// ============================================================
+(function() {
+  const container = document.getElementById('chart-donut');
+  const W = container.clientWidth || 340, H = 240;
+  const R = Math.min(W, H) / 2 - 20;
+  const cx = W * 0.42, cy = H / 2;
+
+  const svg = d3.select(container).append('svg').attr('width', W).attr('height', H);
+  const g = svg.append('g').attr('transform', `translate(${cx},${cy})`);
+
+  const data = SUB_BIZ_ORDER.map(k => ({ key: k, value: SUB_TOTALS[k] }));
+  const total = d3.sum(data, d => d.value);
+
+  const pie = d3.pie().value(d => d.value).sort(null).padAngle(0.018);
+  const arc = d3.arc().innerRadius(R * 0.55).outerRadius(R);
+  const arcHover = d3.arc().innerRadius(R * 0.52).outerRadius(R + 6);
+
+  const arcs = g.selectAll('path')
+    .data(pie(data))
+    .join('path')
+    .attr('fill', d => SUB_COLORS[d.data.key])
+    .attr('d', arc)
+    .style('cursor', 'pointer')
+    .on('mousemove', (e, d) => {
+      showTip(`<strong>${d.data.key}</strong><br>${d.data.value} 个岗位 (${(d.data.value/total*100).toFixed(1)}%)`, e);
+    })
+    .on('mouseleave', hideTip);
+
+  // Center label
+  g.append('text').attr('text-anchor','middle').attr('dy', '-0.2em')
+    .attr('fill', '#e8e8f0').attr('font-size', 26).attr('font-weight', 700)
+    .text('254');
+  g.append('text').attr('text-anchor','middle').attr('dy', '1.4em')
+    .attr('fill', '#888899').attr('font-size', 11).text('抖音电商岗位');
+
+  // Legend on right
+  const lx = cx + R + 14;
+  const step = 20;
+  const visData = data.filter(d => d.value >= 5);
+  visData.forEach((d, i) => {
+    const y = cy - (visData.length * step) / 2 + i * step + 8;
+    svg.append('rect').attr('x', lx).attr('y', y - 7).attr('width', 8).attr('height', 8).attr('rx', 2).attr('fill', SUB_COLORS[d.key]);
+    svg.append('text').attr('x', lx + 12).attr('y', y + 1).attr('fill', '#b0b0c0').attr('font-size', 11).text(`${d.key} (${d.value})`);
+  });
+})();
+
+// ============================================================
+// CHART 2: TREND LINE
+// ============================================================
+(function() {
+  const container = document.getElementById('chart-trend');
+  const W = container.clientWidth || 340, H = 240;
+  const margin = { top: 20, right: 20, bottom: 40, left: 40 };
+  const w = W - margin.left - margin.right;
+  const h = H - margin.top - margin.bottom;
+
+  const svg = d3.select(container).append('svg').attr('width', W).attr('height', H);
+  const g = svg.append('g').attr('transform', `translate(${margin.left},${margin.top})`);
+
+  const data = PERIODS_ALL.map(p => ({ period: p, total: PERIOD_DATA[p].total }));
+
+  const x = d3.scaleBand().domain(PERIODS_ALL).range([0, w]).padding(0.3);
+  const y = d3.scaleLinear().domain([0, d3.max(data, d => d.total) * 1.2]).range([h, 0]);
+
+  // Grid
+  g.selectAll('.grid-line').data(y.ticks(5)).join('line')
+    .attr('x1', 0).attr('x2', w).attr('y1', d => y(d)).attr('y2', d => y(d))
+    .attr('stroke', '#1e1e3a').attr('stroke-dasharray', '3,3');
+
+  // Area
+  const area = d3.area()
+    .x(d => x(d.period) + x.bandwidth() / 2)
+    .y0(h).y1(d => y(d.total))
+    .curve(d3.curveMonotoneX);
+
+  const grad = svg.append('defs').append('linearGradient')
+    .attr('id', 'trend-grad').attr('x1',0).attr('x2',0).attr('y1',0).attr('y2',1);
+  grad.append('stop').attr('offset','0%').attr('stop-color','#00c9b1').attr('stop-opacity',0.4);
+  grad.append('stop').attr('offset','100%').attr('stop-color','#00c9b1').attr('stop-opacity',0.02);
+
+  g.append('path').datum(data).attr('fill','url(#trend-grad)').attr('d', area);
+
+  const line = d3.line()
+    .x(d => x(d.period) + x.bandwidth() / 2)
+    .y(d => y(d.total))
+    .curve(d3.curveMonotoneX);
+  g.append('path').datum(data).attr('fill','none').attr('stroke','#00c9b1').attr('stroke-width',2).attr('d', line);
+
+  // Dots
+  g.selectAll('circle').data(data).join('circle')
+    .attr('cx', d => x(d.period) + x.bandwidth() / 2)
+    .attr('cy', d => y(d.total))
+    .attr('r', 5).attr('fill','#00c9b1')
+    .on('mousemove', (e, d) => showTip(`<strong>${d.period}</strong><br>岗位数：${d.total}`, e))
+    .on('mouseleave', hideTip);
+
+  // Labels
+  g.selectAll('.val-label').data(data).join('text')
+    .attr('x', d => x(d.period) + x.bandwidth() / 2)
+    .attr('y', d => y(d.total) - 10)
+    .attr('text-anchor','middle').attr('fill','#e8e8f0').attr('font-size', 11)
+    .text(d => d.total);
+
+  // Axes
+  g.append('g').attr('transform', `translate(0,${h})`)
+    .call(d3.axisBottom(x).tickSize(0))
+    .call(g => g.select('.domain').attr('stroke','#1e1e3a'))
+    .selectAll('text').attr('fill','#888899').attr('font-size',11);
+
+  g.append('g').call(d3.axisLeft(y).ticks(5).tickSize(-w))
+    .call(g => g.select('.domain').remove())
+    .call(g => g.selectAll('.tick line').attr('stroke','#1e1e3a'))
+    .selectAll('text').attr('fill','#888899').attr('font-size',11);
+})();
+
+// ============================================================
+// CHART 3: STACKED BAR (sub-biz over time)
+// ============================================================
+(function() {
+  const container = document.getElementById('chart-stacked');
+  const W = container.clientWidth || 760, H = 280;
+  const margin = { top: 20, right: 20, bottom: 40, left: 50 };
+  const w = W - margin.left - margin.right;
+  const h = H - margin.top - margin.bottom;
+
+  const svg = d3.select(container).append('svg').attr('width', W).attr('height', H);
+  const g = svg.append('g').attr('transform', `translate(${margin.left},${margin.top})`);
+
+  const periods = PERIODS_ALL;
+  const subKeys = SUB_BIZ_ORDER;
+
+  // Build stacked data
+  const rawData = periods.map(p => {
+    const row = { period: p };
+    subKeys.forEach(k => { row[k] = (PERIOD_DATA[p].sub[k] || 0); });
+    return row;
+  });
+
+  const stack = d3.stack().keys(subKeys).order(d3.stackOrderNone).offset(d3.stackOffsetNone);
+  const stacked = stack(rawData);
+
+  const x = d3.scaleBand().domain(periods).range([0, w]).padding(0.25);
+  const maxVal = d3.max(rawData, d => subKeys.reduce((s, k) => s + (d[k]||0), 0));
+  const y = d3.scaleLinear().domain([0, maxVal * 1.1]).range([h, 0]);
+
+  // Grid
+  g.selectAll('.grid-line').data(y.ticks(5)).join('line')
+    .attr('x1',0).attr('x2',w).attr('y1', d => y(d)).attr('y2', d => y(d))
+    .attr('stroke','#1e1e3a').attr('stroke-dasharray','3,3');
+
+  // Bars
+  g.selectAll('g.layer').data(stacked).join('g')
+    .attr('fill', d => SUB_COLORS[d.key])
+    .selectAll('rect').data(d => d).join('rect')
+    .attr('x', d => x(d.data.period))
+    .attr('y', d => y(d[1]))
+    .attr('height', d => Math.max(0, y(d[0]) - y(d[1])))
+    .attr('width', x.bandwidth())
+    .on('mousemove', function(e, d) {
+      const key = d3.select(this.parentNode).datum().key;
+      const val = d[1] - d[0];
+      const total = rawData.find(r => r.period === d.data.period);
+      const tot = subKeys.reduce((s,k) => s+(total[k]||0), 0);
+      showTip(`<strong>${d.data.period}</strong><br>${key}: ${val} 个 (${tot>0?(val/tot*100).toFixed(0)+'%':'0%'})`, e);
+    })
+    .on('mouseleave', hideTip);
+
+  // Total labels
+  rawData.forEach(row => {
+    const tot = subKeys.reduce((s,k) => s+(row[k]||0), 0);
+    if (tot === 0) return;
+    g.append('text')
+      .attr('x', x(row.period) + x.bandwidth()/2).attr('y', y(tot) - 6)
+      .attr('text-anchor','middle').attr('fill','#e8e8f0').attr('font-size',11)
+      .text(tot);
+  });
+
+  // Axes
+  g.append('g').attr('transform',`translate(0,${h})`)
+    .call(d3.axisBottom(x).tickSize(0))
+    .call(g => g.select('.domain').attr('stroke','#1e1e3a'))
+    .selectAll('text').attr('fill','#888899').attr('font-size',11);
+
+  g.append('g').call(d3.axisLeft(y).ticks(5).tickSize(-w))
+    .call(g => g.select('.domain').remove())
+    .call(g => g.selectAll('.tick line').attr('stroke','#1e1e3a'))
+    .selectAll('text').attr('fill','#888899').attr('font-size',11);
+
+  makeSubLegend('legend-stacked', SUB_BIZ_ORDER);
+})();
+
+// ============================================================
+// CHART 4: SKILLS BAR
+// ============================================================
+(function() {
+  const container = document.getElementById('chart-skills');
+  const W = container.clientWidth || 340, H = 280;
+  const margin = { top: 10, right: 60, bottom: 20, left: 90 };
+  const w = W - margin.left - margin.right;
+  const h = H - margin.top - margin.bottom;
+
+  const svg = d3.select(container).append('svg').attr('width', W).attr('height', H);
+  const g = svg.append('g').attr('transform', `translate(${margin.left},${margin.top})`);
+
+  const data = Object.entries(SKILL_OVERALL)
+    .sort((a, b) => b[1] - a[1])
+    .map(([k, v]) => ({ skill: k, pct: v }));
+
+  const y = d3.scaleBand().domain(data.map(d => d.skill)).range([0, h]).padding(0.25);
+  const x = d3.scaleLinear().domain([0, 1]).range([0, w]);
+
+  const colorScale = d3.scaleSequential(d3.interpolate('#1e3a8a','#00c9b1')).domain([0, 1]);
+
+  g.selectAll('rect').data(data).join('rect')
+    .attr('y', d => y(d.skill))
+    .attr('height', y.bandwidth())
+    .attr('x', 0).attr('width', 0)
+    .attr('fill', d => colorScale(d.pct))
+    .attr('rx', 3)
+    .on('mousemove', (e, d) => showTip(`<strong>${d.skill}</strong><br>出现频次：${(d.pct*100).toFixed(0)}% 的岗位 JD 含此词`, e))
+    .on('mouseleave', hideTip)
+    .transition().duration(600).delay((d,i) => i * 50)
+    .attr('width', d => x(d.pct));
+
+  // Value labels
+  g.selectAll('.val').data(data).join('text')
+    .attr('y', d => y(d.skill) + y.bandwidth()/2 + 4)
+    .attr('x', d => x(d.pct) + 6)
+    .attr('fill','#e8e8f0').attr('font-size',11)
+    .text(d => (d.pct*100).toFixed(0) + '%');
+
+  // Y axis
+  g.append('g').call(d3.axisLeft(y).tickSize(0))
+    .call(g => g.select('.domain').remove())
+    .selectAll('text').attr('fill','#b0b0c0').attr('font-size',11);
+})();
+
+// ============================================================
+// CHART 5: CITY BAR
+// ============================================================
+(function() {
+  const container = document.getElementById('chart-city');
+  const W = container.clientWidth || 340, H = 280;
+  const margin = { top: 10, right: 30, bottom: 40, left: 60 };
+  const w = W - margin.left - margin.right;
+  const h = H - margin.top - margin.bottom;
+
+  const svg = d3.select(container).append('svg').attr('width', W).attr('height', H);
+  const g = svg.append('g').attr('transform', `translate(${margin.left},${margin.top})`);
+
+  const data = Object.entries(CITY_OVERALL)
+    .sort((a, b) => b[1] - a[1])
+    .map(([city, count]) => ({ city, count }));
+
+  const CITY_COLORS = { 上海:'#5b8dee', 北京:'#00c9b1', 深圳:'#ff6b8a', 杭州:'#ffb347', 广州:'#a78bfa' };
+
+  const x = d3.scaleBand().domain(data.map(d => d.city)).range([0, w]).padding(0.3);
+  const y = d3.scaleLinear().domain([0, d3.max(data, d => d.count) * 1.15]).range([h, 0]);
+
+  // Grid
+  g.selectAll('.grid').data(y.ticks(5)).join('line')
+    .attr('x1',0).attr('x2',w).attr('y1',d=>y(d)).attr('y2',d=>y(d))
+    .attr('stroke','#1e1e3a').attr('stroke-dasharray','3,3');
+
+  g.selectAll('rect').data(data).join('rect')
+    .attr('x', d => x(d.city))
+    .attr('y', h).attr('height', 0)
+    .attr('width', x.bandwidth())
+    .attr('fill', d => CITY_COLORS[d.city] || '#888')
+    .attr('rx', 3)
+    .on('mousemove', (e, d) => showTip(`<strong>${d.city}</strong><br>${d.count} 个岗位 (${(d.count/254*100).toFixed(1)}%)`, e))
+    .on('mouseleave', hideTip)
+    .transition().duration(500).delay((d,i) => i*80)
+    .attr('y', d => y(d.count)).attr('height', d => h - y(d.count));
+
+  // Labels
+  g.selectAll('.lbl').data(data).join('text')
+    .attr('x', d => x(d.city) + x.bandwidth()/2)
+    .attr('y', d => y(d.count) - 6)
+    .attr('text-anchor','middle').attr('fill','#e8e8f0').attr('font-size',12)
+    .text(d => d.count);
+
+  g.append('g').attr('transform',`translate(0,${h})`)
+    .call(d3.axisBottom(x).tickSize(0))
+    .call(g => g.select('.domain').attr('stroke','#1e1e3a'))
+    .selectAll('text').attr('fill','#888899').attr('font-size',12);
+
+  g.append('g').call(d3.axisLeft(y).ticks(5).tickSize(-w))
+    .call(g => g.select('.domain').remove())
+    .call(g => g.selectAll('.tick line').attr('stroke','#1e1e3a'))
+    .selectAll('text').attr('fill','#888899').attr('font-size',11);
+})();
+
+// ============================================================
+// CHART 6: LEVEL BAR (senior + manager %)
+// ============================================================
+(function() {
+  const container = document.getElementById('chart-level');
+  const W = container.clientWidth || 340, H = 240;
+  const margin = { top: 20, right: 20, bottom: 40, left: 50 };
+  const w = W - margin.left - margin.right;
+  const h = H - margin.top - margin.bottom;
+
+  const svg = d3.select(container).append('svg').attr('width', W).attr('height', H);
+  const g = svg.append('g').attr('transform', `translate(${margin.left},${margin.top})`);
+
+  const periods = PERIODS_ALL;
+  const data = periods.map(p => ({
+    period: p,
+    senior: PERIOD_DATA[p].senior_pct,
+    manager: PERIOD_DATA[p].manager_pct,
+    total: PERIOD_DATA[p].total,
+  }));
+
+  const x = d3.scaleBand().domain(periods).range([0, w]).padding(0.25);
+  const xInner = d3.scaleBand().domain(['senior','manager']).range([0, x.bandwidth()]).padding(0.1);
+  const y = d3.scaleLinear().domain([0, 45]).range([h, 0]);
+
+  // Grid
+  g.selectAll('.grid').data(y.ticks(5)).join('line')
+    .attr('x1',0).attr('x2',w).attr('y1',d=>y(d)).attr('y2',d=>y(d))
+    .attr('stroke','#1e1e3a').attr('stroke-dasharray','3,3');
+
+  const levelColors = { senior: '#a78bfa', manager: '#ffb347' };
+
+  ['senior','manager'].forEach(key => {
+    g.selectAll(`.bar-${key}`).data(data).join('rect')
+      .attr('class', `bar-${key}`)
+      .attr('x', d => x(d.period) + xInner(key))
+      .attr('width', xInner.bandwidth())
+      .attr('fill', levelColors[key])
+      .attr('rx', 2)
+      .attr('y', h).attr('height', 0)
+      .on('mousemove', (e, d) => showTip(`<strong>${d.period}</strong><br>${key==='senior'?'高级岗':'经理层'}：${d[key].toFixed(1)}%<br>样本：${d.total} 个`, e))
+      .on('mouseleave', hideTip)
+      .transition().duration(500).delay((d,i) => i*60)
+      .attr('y', d => y(d[key])).attr('height', d => h - y(d[key]));
+  });
+
+  g.append('g').attr('transform',`translate(0,${h})`)
+    .call(d3.axisBottom(x).tickSize(0))
+    .call(g => g.select('.domain').attr('stroke','#1e1e3a'))
+    .selectAll('text').attr('fill','#888899').attr('font-size',11);
+
+  g.append('g').call(d3.axisLeft(y).ticks(5).tickFormat(d=>d+'%').tickSize(-w))
+    .call(g => g.select('.domain').remove())
+    .call(g => g.selectAll('.tick line').attr('stroke','#1e1e3a'))
+    .selectAll('text').attr('fill','#888899').attr('font-size',11);
+
+  // Mini legend
+  const lx = w - 80;
+  [['senior','高级岗','#a78bfa'],['manager','经理层','#ffb347']].forEach(([k, lbl, c], i) => {
+    g.append('rect').attr('x', lx).attr('y', 4 + i*16).attr('width',8).attr('height',8).attr('rx',2).attr('fill',c);
+    g.append('text').attr('x', lx+12).attr('y', 12 + i*16).attr('fill','#b0b0c0').attr('font-size',11).text(lbl);
+  });
+})();
+
+// ============================================================
+// CHART 7: SKILLS TREND (line chart)
+// ============================================================
+(function() {
+  const container = document.getElementById('chart-skills-trend');
+  const W = container.clientWidth || 340, H = 240;
+  const margin = { top: 20, right: 80, bottom: 40, left: 45 };
+  const w = W - margin.left - margin.right;
+  const h = H - margin.top - margin.bottom;
+
+  const svg = d3.select(container).append('svg').attr('width', W).attr('height', H);
+  const g = svg.append('g').attr('transform', `translate(${margin.left},${margin.top})`);
+
+  const periods = PERIODS_ALL;
+  const TRACKED = [
+    { key: '数据分析', field: '数据分析', color: '#5b8dee' },
+    { key: 'AI/算法', field: 'AI算法', color: '#a78bfa' },
+    { key: '达人合作', field: '达人合作', color: '#ff6b8a' },
+    { key: '投放优化', field: '投放优化', color: '#ffb347' },
+  ];
+
+  const x = d3.scalePoint().domain(periods).range([0, w]);
+  const y = d3.scaleLinear().domain([0, 1]).range([h, 0]);
+
+  // Grid
+  g.selectAll('.grid').data(y.ticks(5)).join('line')
+    .attr('x1',0).attr('x2',w).attr('y1',d=>y(d)).attr('y2',d=>y(d))
+    .attr('stroke','#1e1e3a').attr('stroke-dasharray','3,3');
+
+  TRACKED.forEach(track => {
+    const lineData = periods.map(p => ({
+      period: p,
+      val: PERIOD_DATA[p].skills[track.field] || 0
+    }));
+
+    const lineFn = d3.line().x(d => x(d.period)).y(d => y(d.val)).curve(d3.curveMonotoneX);
+
+    g.append('path').datum(lineData)
+      .attr('fill','none').attr('stroke', track.color).attr('stroke-width', 2).attr('d', lineFn)
+      .attr('stroke-dasharray', function() { const l = this.getTotalLength(); return `${l} ${l}`; })
+      .attr('stroke-dashoffset', function() { return this.getTotalLength(); })
+      .transition().duration(800).delay(200)
+      .attr('stroke-dashoffset', 0);
+
+    g.selectAll(`.dot-${track.field}`).data(lineData).join('circle')
+      .attr('cx', d => x(d.period)).attr('cy', d => y(d.val)).attr('r', 4)
+      .attr('fill', track.color)
+      .on('mousemove', (e, d) => showTip(`<strong>${track.key}</strong><br>${d.period}: ${(d.val*100).toFixed(0)}%`, e))
+      .on('mouseleave', hideTip);
+
+    // End label
+    const last = lineData[lineData.length - 1];
+    g.append('text')
+      .attr('x', x(last.period) + 8)
+      .attr('y', y(last.val) + 4)
+      .attr('fill', track.color).attr('font-size', 10)
+      .text(track.key);
+  });
+
+  // Axes
+  g.append('g').attr('transform',`translate(0,${h})`)
+    .call(d3.axisBottom(x).tickSize(0))
+    .call(g => g.select('.domain').attr('stroke','#1e1e3a'))
+    .selectAll('text').attr('fill','#888899').attr('font-size',11);
+
+  g.append('g').call(d3.axisLeft(y).ticks(5).tickFormat(d=>(d*100).toFixed(0)+'%').tickSize(-w))
+    .call(g => g.select('.domain').remove())
+    .call(g => g.selectAll('.tick line').attr('stroke','#1e1e3a'))
+    .selectAll('text').attr('fill','#888899').attr('font-size',11);
+})();
+</script>
+
+<div class="footer">
+  字节跳动抖音电商营销岗位专项分析 · 数据来源 jobs.bytedance.com · 截至 2026-05-01
+</div>
+
+</body>
+</html>
