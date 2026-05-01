@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>字节跳动营销岗位半年演变报告</title>
+<script src="https://d3js.org/d3.v7.min.js"></script>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  background: #0a0a12;
+  color: #e0e0f0;
+  font-family: -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  padding: 32px 24px 80px;
+  min-height: 100vh;
+}
+.header { text-align: center; margin-bottom: 48px; }
+.header h1 {
+  font-size: 26px; font-weight: 800; letter-spacing: 0.06em;
+  background: linear-gradient(135deg, #38bdf8, #818cf8, #c084fc);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  margin-bottom: 8px;
+}
+.header .sub { color: #4b5563; font-size: 12px; letter-spacing: 0.05em; }
+.section { margin-bottom: 40px; }
+.section-title {
+  font-size: 11px; font-weight: 700; letter-spacing: 0.16em;
+  color: #4b5563; text-transform: uppercase;
+  margin-bottom: 6px; padding-left: 4px;
+  display: flex; align-items: center; gap: 10px;
+}
+.section-title span.line {
+  flex: 1; height: 1px; background: #1e1e3a;
+}
+.card {
+  background: #0f0f1e;
+  border: 1px solid #1a1a30;
+  border-radius: 12px;
+  padding: 20px 24px;
+}
+.card-header {
+  display: flex; align-items: flex-start; justify-content: space-between;
+  margin-bottom: 16px;
+}
+.card-title {
+  font-size: 13px; font-weight: 600; color: #94a3b8;
+  display: flex; align-items: center; gap: 8px;
+}
+.card-title::before {
+  content: ''; display: block; width: 3px; height: 13px;
+  border-radius: 2px; background: var(--accent, #38bdf8); flex-shrink: 0;
+}
+.card-note { font-size: 11px; color: #374151; }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; }
+@media(max-width:900px) { .grid-2,.grid-3 { grid-template-columns: 1fr; } }
+
+.tooltip {
+  position: fixed; pointer-events: none;
+  background: #1a1a30; border: 1px solid #2d2d5a;
+  border-radius: 8px; padding: 10px 14px;
+  font-size: 12px; color: #e0e0f0;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.6);
+  z-index: 999; opacity: 0; transition: opacity 0.12s;
+  max-width: 240px; line-height: 1.7;
+}
+
+/* Timeline labels */
+.period-label { fill: #6b7280; font-size: 11px; }
+.axis-label { fill: #374151; font-size: 10px; }
+
+/* Insight strip */
+.insight-strip {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px;
+  margin-bottom: 32px;
+}
+@media(max-width:800px){ .insight-strip { grid-template-columns: 1fr 1fr; } }
+.insight-item {
+  background: #0f0f1e; border: 1px solid #1a1a30;
+  border-left: 3px solid var(--c, #38bdf8);
+  border-radius: 8px; padding: 14px 16px;
+}
+.insight-period { font-size: 10px; font-weight: 700; letter-spacing: 0.1em; color: var(--c, #38bdf8); margin-bottom: 4px; }
+.insight-title { font-size: 12px; font-weight: 700; color: #c8d0e8; margin-bottom: 6px; }
+.insight-body { font-size: 11px; color: #6b7280; line-height: 1.65; }
+
+.footer { text-align: center; margin-top: 40px; color: #1f2937; font-size: 11px; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>字节跳动营销岗位 · 半年演变全景报告</h1>
+  <div class="sub">2022H1 — 2026H1 · 9 个半年周期 · 1,643 个岗位 · 多维度时序分析</div>
+</div>
+
+<div class="tooltip" id="tooltip"></div>
+
+<!-- Insight Strip -->
+<div class="insight-strip">
+  <div class="insight-item" style="--c:#38bdf8">
+    <div class="insight-period">2024H1 拐点</div>
+    <div class="insight-title">生活服务 BD 大爆发</div>
+    <div class="insight-body">单期岗位从 53 跳至 182，其中销售/BD 占 72%，生活服务系一口气开 111 个 BD 岗——字节本地生活的地面战在此刻正式打响。</div>
+  </div>
+  <div class="insight-item" style="--c:#818cf8">
+    <div class="insight-period">2024H2 转向</div>
+    <div class="insight-title">BD 退潮，运营接棒</div>
+    <div class="insight-body">销售/BD 从 131 骤降至 31，运营从 17 升至 40。从圈地模式切换为精耕模式，TikTok Shop 重新进入视野（12 个）。</div>
+  </div>
+  <div class="insight-item" style="--c:#c084fc">
+    <div class="insight-period">2025H1 新纪元</div>
+    <div class="insight-title">AI 词频 x4，运营主导</div>
+    <div class="insight-body">运营岗全面超越销售，AI/大模型词频从 0.15 升至 0.72（×4.8），国际化占比回升至 21%，结构性重塑明显。</div>
+  </div>
+  <div class="insight-item" style="--c:#34d399">
+    <div class="insight-period">2026H1 当下</div>
+    <div class="insight-title">AI 超越投放成第一词</div>
+    <div class="insight-body">AI/大模型词频首次（1.05x/岗）超过"投放"（0.66x），TikTok Shop 单线 64 岗创历史新高，国际化维持 28%。</div>
+  </div>
+</div>
+
+<!-- Chart 1: Total trend -->
+<div class="section">
+  <div class="section-title">招聘量时序 <span class="line"></span></div>
+  <div class="card" style="--accent:#38bdf8">
+    <div class="card-header">
+      <div class="card-title">每半年新发布岗位总量</div>
+      <div class="card-note">* 2022年样本量小（15-17个），仅供参考</div>
+    </div>
+    <svg id="chart-total" width="100%" height="200"></svg>
+  </div>
+</div>
+
+<!-- Chart 2 + 3: Category + BU -->
+<div class="grid-2 section">
+  <div class="card" style="--accent:#818cf8">
+    <div class="card-header">
+      <div class="card-title">职能类别构成演变（堆叠面积）</div>
+    </div>
+    <svg id="chart-cats" width="100%" height="280"></svg>
+  </div>
+  <div class="card" style="--accent:#c084fc">
+    <div class="card-header">
+      <div class="card-title">核心业务线演变（堆叠柱）</div>
+    </div>
+    <svg id="chart-bu" width="100%" height="280"></svg>
+  </div>
+</div>
+
+<!-- Chart 4: Cities -->
+<div class="section">
+  <div class="section-title">城市分布演变 <span class="line"></span></div>
+  <div class="card" style="--accent:#f472b6">
+    <div class="card-header">
+      <div class="card-title">各城市岗位占比变化</div>
+    </div>
+    <svg id="chart-cities" width="100%" height="220"></svg>
+  </div>
+</div>
+
+<!-- Chart 5: Skills heatmap -->
+<div class="section">
+  <div class="section-title">技能词频热力图 <span class="line"></span></div>
+  <div class="card" style="--accent:#fb923c">
+    <div class="card-header">
+      <div class="card-title">关键技能在 JD 中出现频次（次/岗位）</div>
+      <div class="card-note">颜色越深 = 频次越高</div>
+    </div>
+    <svg id="chart-skills" width="100%" height="210"></svg>
+  </div>
+</div>
+
+<!-- Chart 6: KPI lines -->
+<div class="section">
+  <div class="section-title">关键指标折线 <span class="line"></span></div>
+  <div class="card" style="--accent:#34d399">
+    <div class="card-header">
+      <div class="card-title">国际化岗位占比 / 高级层占比 / 经理层占比（%）</div>
+    </div>
+    <svg id="chart-kpi" width="100%" height="220"></svg>
+  </div>
+</div>
+
+<div class="footer">字节跳动招聘数据研究 · jobs.bytedance.com · 仅限研究用途</div>
+
+<script>
+// ─── DATA ───────────────────────────────────────
+const PERIODS = ['2022H1','2022H2','2023H1','2023H2','2024H1','2024H2','2025H1','2025H2','2026H1'];
+const PERIOD_LABELS = ['22H1','22H2','23H1','23H2','24H1','24H2','25H1','25H2','26H1'];
+const SMALL_SAMPLE = new Set(['2022H1','2022H2']); // flag small sample
+
+const RAW = {
+  "2022H1":{"total":15,"cats":{"运营":2,"销售/BD":0,"产品":4,"市场":0,"技术":8,"其他":1},"bu":{"TikTok Shop":1,"抖音电商":0,"抖音生活服务":6,"飞书":0,"国际化":0,"TikTok":3,"其他":5},"cities":{"北京":7,"上海":5,"深圳":1,"杭州":1,"广州":0,"其他":1},"skills":{"AI/大模型":0.6,"投放":0.47,"电商":1.47,"达人":0.07,"直播":0.6,"短视频":0.33,"内容营销":0.0,"数据分析":0.2,"用户增长":0.2,"ROI/GMV":0.13,"私域":0.0,"国际化":0.27},"senior_pct":13.3,"manager_pct":26.7,"intl_pct":26.7},
+  "2022H2":{"total":17,"cats":{"运营":3,"销售/BD":3,"产品":2,"市场":1,"技术":6,"其他":2},"bu":{"TikTok Shop":0,"抖音电商":0,"抖音生活服务":3,"飞书":0,"国际化":0,"TikTok":0,"其他":14},"cities":{"北京":8,"上海":5,"深圳":1,"杭州":1,"广州":0,"其他":2},"skills":{"AI/大模型":0.35,"投放":0.41,"电商":0.82,"达人":0.24,"直播":0.35,"短视频":0.35,"内容营销":0.24,"数据分析":0.59,"用户增长":0.06,"ROI/GMV":0.18,"私域":0.0,"国际化":0.12},"senior_pct":17.6,"manager_pct":11.8,"intl_pct":11.8},
+  "2023H1":{"total":45,"cats":{"运营":10,"销售/BD":18,"产品":4,"市场":4,"技术":7,"其他":2},"bu":{"TikTok Shop":1,"抖音电商":3,"抖音生活服务":3,"飞书":8,"国际化":0,"TikTok":1,"其他":29},"cities":{"北京":21,"上海":14,"深圳":1,"杭州":1,"广州":5,"其他":3},"skills":{"AI/大模型":0.62,"投放":0.31,"电商":0.42,"达人":0.11,"直播":0.07,"短视频":0.11,"内容营销":0.07,"数据分析":0.38,"用户增长":0.04,"ROI/GMV":0.04,"私域":0.0,"国际化":0.16},"senior_pct":8.9,"manager_pct":28.9,"intl_pct":26.7},
+  "2023H2":{"total":53,"cats":{"运营":16,"销售/BD":5,"产品":6,"市场":0,"技术":21,"其他":5},"bu":{"TikTok Shop":4,"抖音电商":2,"抖音生活服务":9,"飞书":0,"国际化":3,"TikTok":0,"其他":35},"cities":{"北京":19,"上海":20,"深圳":6,"杭州":3,"广州":2,"其他":3},"skills":{"AI/大模型":0.42,"投放":0.77,"电商":0.92,"达人":0.72,"直播":0.09,"短视频":0.11,"内容营销":0.09,"数据分析":0.57,"用户增长":0.19,"ROI/GMV":0.09,"私域":0.0,"国际化":0.32},"senior_pct":11.3,"manager_pct":18.9,"intl_pct":32.1},
+  "2024H1":{"total":182,"cats":{"运营":17,"销售/BD":131,"产品":11,"市场":2,"技术":17,"其他":4},"bu":{"TikTok Shop":1,"抖音电商":2,"抖音生活服务":111,"飞书":8,"国际化":3,"TikTok":0,"其他":57},"cities":{"北京":37,"上海":27,"深圳":11,"杭州":9,"广州":8,"其他":90},"skills":{"AI/大模型":0.15,"投放":0.23,"电商":0.16,"达人":0.14,"直播":0.05,"短视频":0.87,"内容营销":1.18,"数据分析":0.19,"用户增长":0.22,"ROI/GMV":0.1,"私域":0.0,"国际化":0.07},"senior_pct":2.2,"manager_pct":12.1,"intl_pct":6.0},
+  "2024H2":{"total":116,"cats":{"运营":40,"销售/BD":31,"产品":14,"市场":6,"技术":12,"其他":13},"bu":{"TikTok Shop":12,"抖音电商":5,"抖音生活服务":29,"飞书":9,"国际化":2,"TikTok":0,"其他":59},"cities":{"北京":37,"上海":41,"深圳":13,"杭州":1,"广州":8,"其他":16},"skills":{"AI/大模型":0.4,"投放":0.28,"电商":0.54,"达人":0.39,"直播":0.34,"短视频":0.33,"内容营销":0.22,"数据分析":0.59,"用户增长":0.17,"ROI/GMV":0.11,"私域":0.0,"国际化":0.2},"senior_pct":6.9,"manager_pct":31.0,"intl_pct":30.2},
+  "2025H1":{"total":228,"cats":{"运营":82,"销售/BD":20,"产品":36,"市场":13,"技术":33,"其他":44},"bu":{"TikTok Shop":8,"抖音电商":12,"抖音生活服务":51,"飞书":11,"国际化":2,"TikTok":5,"其他":139},"cities":{"北京":112,"上海":77,"深圳":7,"杭州":14,"广州":6,"其他":12},"skills":{"AI/大模型":0.72,"投放":0.78,"电商":0.5,"达人":0.24,"直播":0.17,"短视频":0.12,"内容营销":0.13,"数据分析":0.69,"用户增长":0.16,"ROI/GMV":0.25,"私域":0.06,"国际化":0.13},"senior_pct":8.8,"manager_pct":29.4,"intl_pct":21.5},
+  "2025H2":{"total":384,"cats":{"运营":159,"销售/BD":38,"产品":75,"市场":33,"技术":24,"其他":55},"bu":{"TikTok Shop":35,"抖音电商":45,"抖音生活服务":49,"飞书":20,"国际化":10,"TikTok":11,"其他":214},"cities":{"北京":178,"上海":137,"深圳":29,"杭州":12,"广州":13,"其他":15},"skills":{"AI/大模型":0.85,"投放":0.84,"电商":0.7,"达人":0.39,"直播":0.21,"短视频":0.13,"内容营销":0.14,"数据分析":0.71,"用户增长":0.18,"ROI/GMV":0.2,"私域":0.02,"国际化":0.11},"senior_pct":8.9,"manager_pct":27.6,"intl_pct":27.3},
+  "2026H1":{"total":567,"cats":{"运营":219,"销售/BD":158,"产品":75,"市场":35,"技术":38,"其他":42},"bu":{"TikTok Shop":64,"抖音电商":49,"抖音生活服务":159,"飞书":30,"国际化":23,"TikTok":11,"其他":231},"cities":{"北京":201,"上海":172,"深圳":35,"杭州":19,"广州":16,"其他":124},"skills":{"AI/大模型":1.05,"投放":0.66,"电商":0.74,"达人":0.43,"直播":0.37,"短视频":0.25,"内容营销":0.26,"数据分析":0.58,"用户增长":0.19,"ROI/GMV":0.25,"私域":0.02,"国际化":0.29},"senior_pct":9.9,"manager_pct":18.5,"intl_pct":28.0}
+};
+
+// ─── HELPERS ───────────────────────────────────
+const tt = document.getElementById('tooltip');
+function showTip(html, e) { tt.innerHTML = html; tt.style.opacity = 1; moveTip(e); }
+function moveTip(e) {
+  tt.style.left = Math.min(e.clientX + 14, window.innerWidth - 260) + 'px';
+  tt.style.top = (e.clientY - 10) + 'px';
+}
+function hideTip() { tt.style.opacity = 0; }
+
+function makeGrid(g, x, y, w, h, ticks=5) {
+  g.append('g').call(d3.axisLeft(y).ticks(ticks).tickSize(-w))
+   .call(g2 => g2.select('.domain').remove())
+   .call(g2 => g2.selectAll('line').attr('stroke','#1a1a30').attr('stroke-dasharray','3,2'))
+   .call(g2 => g2.selectAll('text').remove());
+}
+
+function xAxisLabels(g, x, h, labels) {
+  g.append('g').attr('transform',`translate(0,${h})`)
+   .call(d3.axisBottom(x).tickSize(0).tickFormat((_,i) => labels[i]))
+   .call(g2 => g2.select('.domain').attr('stroke','#1e1e3a'))
+   .call(g2 => g2.selectAll('text').attr('fill','#6b7280').attr('font-size',10.5).attr('y', 10));
+}
+
+function smallSampleMark(g, x, band, h) {
+  PERIODS.forEach((p,i) => {
+    if (SMALL_SAMPLE.has(p)) {
+      const cx = band ? x(p) + x.bandwidth()/2 : x(i);
+      g.append('text').attr('x', cx).attr('y', -4)
+       .attr('text-anchor','middle').attr('font-size', 9).attr('fill', '#374151').text('*');
+    }
+  });
+}
+
+// ─── CHART 1: TOTAL TREND ───────────────────────
+(function() {
+  const el = document.getElementById('chart-total');
+  const W = el.parentElement.clientWidth - 48;
+  const H = 200, m = {top:20, right:30, bottom:30, left:50};
+  const w = W - m.left - m.right, h = H - m.top - m.bottom;
+
+  const svg = d3.select('#chart-total').attr('width', W).attr('height', H);
+  svg.selectAll('*').remove();
+  const g = svg.append('g').attr('transform',`translate(${m.left},${m.top})`);
+
+  const data = PERIODS.map((p,i) => ({p, i, v: RAW[p].total}));
+  const x = d3.scaleLinear().domain([0, PERIODS.length-1]).range([0, w]);
+  const y = d3.scaleLinear().domain([0, d3.max(data, d=>d.v)*1.12]).range([h, 0]);
+
+  makeGrid(g, x, y, w, h);
+
+  // Area
+  const area = d3.area().x(d=>x(d.i)).y0(h).y1(d=>y(d.v)).curve(d3.curveMonotoneX);
+  const line = d3.line().x(d=>x(d.i)).y(d=>y(d.v)).curve(d3.curveMonotoneX);
+
+  // Gradient
+  const grad = svg.append('defs').append('linearGradient').attr('id','grad-total').attr('x1',0).attr('y1',0).attr('x2',0).attr('y2',1);
+  grad.append('stop').attr('offset','0%').attr('stop-color','#38bdf8').attr('stop-opacity', 0.35);
+  grad.append('stop').attr('offset','100%').attr('stop-color','#38bdf8').attr('stop-opacity', 0.02);
+
+  g.append('path').datum(data).attr('d', area).attr('fill','url(#grad-total)');
+  g.append('path').datum(data).attr('d', line).attr('fill','none').attr('stroke','#38bdf8').attr('stroke-width', 2.5);
+
+  // Points + annotation
+  g.selectAll('.dot').data(data).join('circle')
+    .attr('cx', d=>x(d.i)).attr('cy', d=>y(d.v)).attr('r', 4)
+    .attr('fill', d => SMALL_SAMPLE.has(d.p) ? '#374151' : '#38bdf8')
+    .attr('stroke','#0a0a12').attr('stroke-width', 2)
+    .on('mousemove', (e,d) => showTip(`<strong>${d.p}</strong><br>${d.v} 个新发布岗位${SMALL_SAMPLE.has(d.p)?'<br><em style="color:#6b7280">样本量小，仅供参考</em>':''}`, e))
+    .on('mouseleave', hideTip);
+
+  // Value labels for notable peaks
+  [4,7,8].forEach(i => {
+    const d = data[i];
+    g.append('text').attr('x', x(d.i)).attr('y', y(d.v)-10)
+     .attr('text-anchor','middle').attr('font-size', 11).attr('fill','#38bdf8').attr('font-weight','700')
+     .text(d.v);
+  });
+
+  // Annotation arrow for 2024H1
+  g.append('text').attr('x', x(4)+4).attr('y', y(182)-24)
+   .attr('font-size', 9.5).attr('fill','#4b5563').text('BD大爆发');
+
+  y_ax = g.append('g').call(d3.axisLeft(y).ticks(4))
+   .call(g2=>g2.select('.domain').remove())
+   .call(g2=>g2.selectAll('line').remove())
+   .call(g2=>g2.selectAll('text').attr('fill','#4b5563').attr('font-size',10));
+
+  xAxisLabels(g, d3.scaleBand().domain(PERIODS).range([0,w]), h, PERIOD_LABELS);
+  // Override with scaleLinear positions
+  g.select('.bottom-axis') // won't work, just rebuild
+  g.append('g').attr('transform',`translate(0,${h})`).selectAll('.p-label')
+    .data(data).join('text')
+    .attr('x', d=>x(d.i)).attr('y', 18).attr('text-anchor','middle')
+    .attr('font-size', 10.5).attr('fill','#6b7280').text(d=>PERIOD_LABELS[d.i]);
+})();
+
+// ─── CHART 2: CATEGORY STACKED AREA ───────────────
+(function() {
+  const el = document.getElementById('chart-cats');
+  const W = el.parentElement.clientWidth - 48;
+  const H = 280, m = {top:16, right:20, bottom:30, left:50};
+  const w = W - m.left - m.right, h = H - m.top - m.bottom;
+
+  const svg = d3.select('#chart-cats').attr('width', W).attr('height', H);
+  svg.selectAll('*').remove();
+  const g = svg.append('g').attr('transform',`translate(${m.left},${m.top})`);
+
+  const cats = ['运营','销售/BD','产品','市场','技术','其他'];
+  const colors = ['#818cf8','#f472b6','#34d399','#fb923c','#60a5fa','#374151'];
+
+  // Normalize to pct
+  const stackData = PERIODS.map((p,i) => {
+    const d = RAW[p]; const total = d.total;
+    const row = {period: p, i};
+    cats.forEach(c => row[c] = total > 0 ? d.cats[c]/total*100 : 0);
+    return row;
+  });
+
+  const x = d3.scaleLinear().domain([0, PERIODS.length-1]).range([0,w]);
+  const y = d3.scaleLinear().domain([0, 100]).range([h, 0]);
+
+  makeGrid(g, x, y, w, h, 4);
+
+  const stack = d3.stack().keys(cats).offset(d3.stackOffsetNone);
+  const stacked = stack(stackData);
+
+  const area = d3.area()
+    .x(d => x(d.data.i))
+    .y0(d => y(d[0]))
+    .y1(d => y(d[1]))
+    .curve(d3.curveMonotoneX);
+
+  stacked.forEach((series, si) => {
+    g.append('path').datum(series)
+      .attr('d', area)
+      .attr('fill', colors[si]).attr('opacity', 0.85)
+      .on('mousemove', (e, d) => {
+        const i = Math.round(x.invert(e.offsetX - m.left));
+        const pi = Math.max(0, Math.min(PERIODS.length-1, i));
+        const pct = stackData[pi][cats[si]];
+        showTip(`<strong>${PERIODS[pi]}</strong><br>${cats[si]}: ${pct.toFixed(1)}%`, e);
+      })
+      .on('mouseleave', hideTip);
+  });
+
+  // x axis
+  g.append('g').attr('transform',`translate(0,${h})`).selectAll('.pl')
+    .data(PERIODS).join('text')
+    .attr('x',(_,i)=>x(i)).attr('y',16).attr('text-anchor','middle')
+    .attr('font-size',10.5).attr('fill','#6b7280').text((_,i)=>PERIOD_LABELS[i]);
+
+  // y axis
+  g.append('g').call(d3.axisLeft(y).ticks(4).tickFormat(d=>d+'%'))
+   .call(g2=>g2.select('.domain').remove())
+   .call(g2=>g2.selectAll('line').remove())
+   .call(g2=>g2.selectAll('text').attr('fill','#4b5563').attr('font-size',10));
+
+  // Legend
+  const lx = w - 80, ly = 4;
+  cats.forEach((c, i) => {
+    const row = g.append('g').attr('transform', `translate(${lx}, ${ly + i*16})`);
+    row.append('rect').attr('width', 8).attr('height', 8).attr('rx', 2).attr('fill', colors[i]);
+    row.append('text').attr('x', 12).attr('y', 7).attr('font-size', 10).attr('fill','#9ca3af').text(c);
+  });
+})();
+
+// ─── CHART 3: BU STACKED BAR ───────────────────
+(function() {
+  const el = document.getElementById('chart-bu');
+  const W = el.parentElement.clientWidth - 48;
+  const H = 280, m = {top:16, right:20, bottom:30, left:50};
+  const w = W - m.left - m.right, h = H - m.top - m.bottom;
+
+  const svg = d3.select('#chart-bu').attr('width', W).attr('height', H);
+  svg.selectAll('*').remove();
+  const g = svg.append('g').attr('transform',`translate(${m.left},${m.top})`);
+
+  const bus = ['TikTok Shop','抖音电商','抖音生活服务','飞书','国际化','TikTok','其他'];
+  const buColors = ['#38bdf8','#818cf8','#f472b6','#34d399','#fb923c','#facc15','#1e1e3a'];
+
+  const x = d3.scaleBand().domain(PERIODS).range([0,w]).padding(0.2);
+  const y = d3.scaleLinear().domain([0,100]).range([h,0]);
+
+  makeGrid(g, x, y, w, h, 4);
+
+  const stackData = PERIODS.map(p => {
+    const d = RAW[p]; const total = d.total || 1;
+    const row = {period: p};
+    let tracked = 0;
+    bus.filter(b=>b!=='其他').forEach(b => {
+      row[b] = (d.bu[b]||0)/total*100;
+      tracked += d.bu[b]||0;
+    });
+    row['其他'] = Math.max(0, (total - tracked)/total*100);
+    return row;
+  });
+
+  const stack = d3.stack().keys(bus).offset(d3.stackOffsetNone);
+  const stacked = stack(stackData);
+
+  stacked.forEach((series, si) => {
+    g.selectAll(`.b${si}`).data(series).join('rect')
+      .attr('class', `b${si}`)
+      .attr('x', d => x(d.data.period))
+      .attr('width', x.bandwidth())
+      .attr('y', d => y(d[1]))
+      .attr('height', d => y(d[0]) - y(d[1]))
+      .attr('fill', buColors[si])
+      .attr('opacity', si === bus.length-1 ? 0.3 : 0.88)
+      .on('mousemove', (e,d) => {
+        const pct = d[1] - d[0];
+        showTip(`<strong>${d.data.period}</strong><br>${bus[si]}: ${pct.toFixed(1)}%`, e);
+      })
+      .on('mouseleave', hideTip);
+  });
+
+  xAxisLabels(g, x, h, PERIOD_LABELS);
+  g.append('g').call(d3.axisLeft(y).ticks(4).tickFormat(d=>d+'%'))
+   .call(g2=>g2.select('.domain').remove())
+   .call(g2=>g2.selectAll('line').remove())
+   .call(g2=>g2.selectAll('text').attr('fill','#4b5563').attr('font-size',10));
+
+  // Legend
+  const lx = w - 110, ly = 2;
+  bus.slice(0,-1).forEach((b, i) => {
+    const row = g.append('g').attr('transform', `translate(${lx}, ${ly + i*16})`);
+    row.append('rect').attr('width', 8).attr('height', 8).attr('rx', 2).attr('fill', buColors[i]);
+    row.append('text').attr('x', 12).attr('y', 7).attr('font-size', 10).attr('fill','#9ca3af').text(b);
+  });
+})();
+
+// ─── CHART 4: CITIES ────────────────────────────
+(function() {
+  const el = document.getElementById('chart-cities');
+  const W = el.parentElement.clientWidth - 48;
+  const H = 220, m = {top:14, right:20, bottom:30, left:50};
+  const w = W - m.left - m.right, h = H - m.top - m.bottom;
+
+  const svg = d3.select('#chart-cities').attr('width', W).attr('height', H);
+  svg.selectAll('*').remove();
+  const g = svg.append('g').attr('transform',`translate(${m.left},${m.top})`);
+
+  const cityKeys = ['北京','上海','深圳','杭州','广州','其他'];
+  const cityColors = ['#60a5fa','#818cf8','#f472b6','#34d399','#fb923c','#1e2a3a'];
+
+  const x = d3.scaleBand().domain(PERIODS).range([0,w]).padding(0.2);
+  const y = d3.scaleLinear().domain([0,100]).range([h,0]);
+
+  makeGrid(g, x, y, w, h, 4);
+
+  const stackData = PERIODS.map(p => {
+    const d = RAW[p]; const total = d.total || 1;
+    const row = {period: p};
+    cityKeys.forEach(c => row[c] = (d.cities[c]||0)/total*100);
+    return row;
+  });
+
+  const stack = d3.stack().keys(cityKeys).offset(d3.stackOffsetNone);
+  const stacked = stack(stackData);
+
+  stacked.forEach((series, si) => {
+    g.selectAll(`.c${si}`).data(series).join('rect')
+      .attr('class', `c${si}`)
+      .attr('x', d=>x(d.data.period)).attr('width', x.bandwidth())
+      .attr('y', d=>y(d[1])).attr('height', d=>y(d[0])-y(d[1]))
+      .attr('fill', cityColors[si])
+      .attr('opacity', si === cityKeys.length-1 ? 0.25 : 0.85)
+      .on('mousemove', (e,d) => showTip(`<strong>${d.data.period}</strong><br>${cityKeys[si]}: ${(d[1]-d[0]).toFixed(1)}%`, e))
+      .on('mouseleave', hideTip);
+  });
+
+  xAxisLabels(g, x, h, PERIOD_LABELS);
+  g.append('g').call(d3.axisLeft(y).ticks(4).tickFormat(d=>d+'%'))
+   .call(g2=>g2.select('.domain').remove())
+   .call(g2=>g2.selectAll('line').remove())
+   .call(g2=>g2.selectAll('text').attr('fill','#4b5563').attr('font-size',10));
+
+  // Legend
+  const lx = w - 60, ly = 2;
+  cityKeys.slice(0,-1).forEach((c,i) => {
+    const row = g.append('g').attr('transform', `translate(${lx}, ${ly + i*17})`);
+    row.append('circle').attr('r',4).attr('cx',0).attr('cy',4).attr('fill', cityColors[i]);
+    row.append('text').attr('x',10).attr('y',8).attr('font-size',10).attr('fill','#9ca3af').text(c);
+  });
+
+  // Annotation: 2024H1 全国扩散
+  const bx = x('2024H1') + x.bandwidth()/2;
+  g.append('text').attr('x', bx).attr('y', -2)
+   .attr('text-anchor','middle').attr('font-size',9).attr('fill','#4b5563').text('全国扩散↓');
+})();
+
+// ─── CHART 5: SKILLS HEATMAP ────────────────────
+(function() {
+  const el = document.getElementById('chart-skills');
+  const W = el.parentElement.clientWidth - 48;
+  const H = 210, m = {top:10, right:20, bottom:30, left:90};
+  const w = W - m.left - m.right, h = H - m.top - m.bottom;
+
+  const svg = d3.select('#chart-skills').attr('width', W).attr('height', H);
+  svg.selectAll('*').remove();
+  const g = svg.append('g').attr('transform',`translate(${m.left},${m.top})`);
+
+  const skills = ['AI/大模型','投放','电商','达人','直播','数据分析','内容营销','短视频','用户增长','ROI/GMV','国际化'];
+  const xBand = d3.scaleBand().domain(PERIODS).range([0,w]).padding(0.08);
+  const yBand = d3.scaleBand().domain(skills).range([0,h]).padding(0.08);
+
+  // Build flat data
+  const cells = [];
+  PERIODS.forEach(p => {
+    skills.forEach(s => {
+      cells.push({period: p, skill: s, v: RAW[p].skills[s] || 0});
+    });
+  });
+
+  const maxV = d3.max(cells, d=>d.v);
+  const colorScale = d3.scaleSequential(d3.interpolate('#0f172a', '#fb923c')).domain([0, maxV]);
+
+  g.selectAll('.cell').data(cells).join('rect')
+    .attr('class','cell')
+    .attr('x', d=>xBand(d.period)).attr('y', d=>yBand(d.skill))
+    .attr('width', xBand.bandwidth()).attr('height', yBand.bandwidth())
+    .attr('fill', d => colorScale(d.v))
+    .attr('rx', 3)
+    .on('mousemove', (e,d) => showTip(`<strong>${d.period} · ${d.skill}</strong><br>频次：${d.v.toFixed(2)} 次/岗位`, e))
+    .on('mouseleave', hideTip);
+
+  // Value labels in cells
+  g.selectAll('.cell-txt').data(cells.filter(d=>d.v>0.3)).join('text')
+    .attr('x', d=>xBand(d.period)+xBand.bandwidth()/2)
+    .attr('y', d=>yBand(d.skill)+yBand.bandwidth()/2+4)
+    .attr('text-anchor','middle').attr('font-size', 9)
+    .attr('fill', d => d.v > maxV*0.6 ? '#1a0a00' : '#9ca3af')
+    .text(d=>d.v.toFixed(1));
+
+  // Y axis (skill names)
+  g.append('g').call(d3.axisLeft(yBand).tickSize(0))
+   .call(g2=>g2.select('.domain').remove())
+   .call(g2=>g2.selectAll('text').attr('fill','#9ca3af').attr('font-size',11).attr('dx',-6));
+
+  // X axis (periods)
+  g.append('g').attr('transform',`translate(0,${h})`).selectAll('.pl')
+    .data(PERIODS).join('text')
+    .attr('x', p=>xBand(p)+xBand.bandwidth()/2).attr('y',14)
+    .attr('text-anchor','middle').attr('font-size',10.5).attr('fill','#6b7280')
+    .text((_,i)=>PERIOD_LABELS[i]);
+
+  // Color legend
+  const lgW = 80, lgH = 8;
+  const lgX = w - lgW - 5, lgY = h + 22;
+  const lgGrad = svg.append('defs').append('linearGradient').attr('id','hm-grad').attr('x1',0).attr('x2',1).attr('y1',0).attr('y2',0);
+  lgGrad.append('stop').attr('offset','0%').attr('stop-color','#0f172a');
+  lgGrad.append('stop').attr('offset','100%').attr('stop-color','#fb923c');
+  g.append('rect').attr('x',lgX).attr('y',lgY).attr('width',lgW).attr('height',lgH).attr('fill','url(#hm-grad)').attr('rx',2);
+  g.append('text').attr('x',lgX-4).attr('y',lgY+7).attr('text-anchor','end').attr('font-size',9).attr('fill','#4b5563').text('低');
+  g.append('text').attr('x',lgX+lgW+4).attr('y',lgY+7).attr('font-size',9).attr('fill','#4b5563').text('高');
+})();
+
+// ─── CHART 6: KPI LINES ─────────────────────────
+(function() {
+  const el = document.getElementById('chart-kpi');
+  const W = el.parentElement.clientWidth - 48;
+  const H = 220, m = {top:16, right:110, bottom:30, left:46};
+  const w = W - m.left - m.right, h = H - m.top - m.bottom;
+
+  const svg = d3.select('#chart-kpi').attr('width', W).attr('height', H);
+  svg.selectAll('*').remove();
+  const g = svg.append('g').attr('transform',`translate(${m.left},${m.top})`);
+
+  const metrics = [
+    {key:'intl_pct', label:'国际化岗位占比', color:'#38bdf8'},
+    {key:'senior_pct', label:'高级/资深占比', color:'#f472b6'},
+    {key:'manager_pct', label:'经理层占比', color:'#34d399'},
+  ];
+
+  const x = d3.scaleLinear().domain([0, PERIODS.length-1]).range([0,w]);
+  const y = d3.scaleLinear().domain([0, 45]).range([h,0]);
+
+  makeGrid(g, x, y, w, h, 4);
+
+  metrics.forEach(m_item => {
+    const data = PERIODS.map((p,i) => ({i, v: RAW[p][m_item.key]}));
+    const line = d3.line().x(d=>x(d.i)).y(d=>y(d.v)).curve(d3.curveMonotoneX);
+
+    g.append('path').datum(data)
+     .attr('d', line).attr('fill','none')
+     .attr('stroke', m_item.color).attr('stroke-width', 2)
+     .attr('stroke-dasharray', m_item.key === 'manager_pct' ? '5,3' : 'none');
+
+    g.selectAll(`.dot-${m_item.key}`).data(data).join('circle')
+     .attr('cx', d=>x(d.i)).attr('cy', d=>y(d.v)).attr('r', 3.5)
+     .attr('fill', m_item.color).attr('stroke','#0a0a12').attr('stroke-width', 1.5)
+     .on('mousemove', (e,d) => showTip(`<strong>${PERIODS[d.i]}</strong><br>${m_item.label}: ${d.v}%`, e))
+     .on('mouseleave', hideTip);
+
+    // End label
+    const last = data[data.length-1];
+    g.append('text').attr('x', x(last.i)+6).attr('y', y(last.v)+4)
+     .attr('font-size', 10.5).attr('fill', m_item.color).text(`${last.v}%`);
+  });
+
+  // Legend
+  const lx = w + 16, ly = 10;
+  metrics.forEach((m_item,i) => {
+    const row = g.append('g').attr('transform',`translate(${lx},${ly+i*22})`);
+    row.append('line').attr('x1',0).attr('y1',5).attr('x2',14).attr('y2',5)
+       .attr('stroke',m_item.color).attr('stroke-width',2)
+       .attr('stroke-dasharray', m_item.key === 'manager_pct' ? '4,2' : 'none');
+    row.append('text').attr('x',18).attr('y',9).attr('font-size',10).attr('fill','#9ca3af').text(m_item.label);
+  });
+
+  // x axis
+  g.append('g').attr('transform',`translate(0,${h})`).selectAll('.pl')
+    .data(PERIODS).join('text')
+    .attr('x',(_,i)=>x(i)).attr('y',14).attr('text-anchor','middle')
+    .attr('font-size',10.5).attr('fill','#6b7280').text((_,i)=>PERIOD_LABELS[i]);
+
+  // y axis
+  g.append('g').call(d3.axisLeft(y).ticks(4).tickFormat(d=>d+'%'))
+   .call(g2=>g2.select('.domain').remove())
+   .call(g2=>g2.selectAll('line').remove())
+   .call(g2=>g2.selectAll('text').attr('fill','#4b5563').attr('font-size',10));
+
+  // Annotation: 2024H1 dip for intl
+  g.append('text').attr('x',x(4)+2).attr('y',y(6)-8)
+   .attr('font-size',9).attr('fill','#4b5563').text('BD冲量→国际化跌谷');
+})();
+</script>
+</body>
+</html>
